@@ -1,0 +1,26 @@
+from fastapi import FastAPI
+from sqlalchemy.orm import sessionmaker
+from database import engine
+from models import Base, Job
+
+app = FastAPI()
+
+SessionLocal = sessionmaker(bind=engine)
+Base.metadata.create_all(bind=engine)
+
+@app.get("/")
+def home():
+    db = SessionLocal()
+    jobs = db.query(Job).all()
+
+    return {
+        "message": "OutreachPilot running 🚀",
+        "jobs": [
+            {
+                "position": j.position,
+                "company": j.company,
+                "email": j.email
+            }
+            for j in jobs
+        ]
+    }
